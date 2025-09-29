@@ -27,6 +27,31 @@ except Exception:
 
 DEFAULT_APPLICATIONS_DIR = r"C:\Users\mattm\OneDrive\JobSearch_2025\applications"
 DEFAULT_TEMPLATE_START_DIR = DEFAULT_APPLICATIONS_DIR
+DEFAULT_CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.txt")
+
+def save_default_template(template_path):
+    """Save the template path as default"""
+    if template_path and os.path.isfile(template_path):
+        try:
+            with open(DEFAULT_CONFIG_FILE, "w") as f:
+                f.write(template_path)
+            messagebox.showinfo("Success", "Default template saved successfully!")
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to save default template: {e}")
+    else:
+        messagebox.showerror("Error", "Please select a valid template file first.")
+
+def load_default_template():
+    """Load the default template path if it exists"""
+    try:
+        if os.path.isfile(DEFAULT_CONFIG_FILE):
+            with open(DEFAULT_CONFIG_FILE, "r") as f:
+                path = f.read().strip()
+                if os.path.isfile(path):
+                    return path
+    except Exception:
+        pass
+    return ""
 
 
 def sanitize_company(name: str) -> str:
@@ -155,14 +180,19 @@ def build_gui():
     frame = tk.Frame(root, padx=12, pady=12)
     frame.pack(fill=tk.BOTH, expand=True)
 
+    # Load default template if it exists
+    default_template = load_default_template()
+
     tk.Label(frame, text="Company name:").grid(row=0, column=0, sticky=tk.W)
     company_var = tk.StringVar()
     tk.Entry(frame, textvariable=company_var, width=60).grid(row=0, column=1, sticky=tk.W)
 
-    tk.Label(frame, text="Template (.docx):").grid(row=1, column=0, sticky=tk.W)
-    template_var = tk.StringVar()
-    tk.Entry(frame, textvariable=template_var, width=60).grid(row=1, column=1, sticky=tk.W)
+    tk.Label(frame, text="Cover Letter Template (.docx):").grid(row=1, column=0, sticky=tk.W)
+    template_var = tk.StringVar(value=default_template)
+    template_entry = tk.Entry(frame, textvariable=template_var, width=60)
+    template_entry.grid(row=1, column=1, sticky=tk.W)
     tk.Button(frame, text="Choose...", command=lambda: choose_template(template_var)).grid(row=1, column=2, sticky=tk.W)
+    tk.Button(frame, text="Set as Default", command=lambda: save_default_template(template_var.get())).grid(row=1, column=3, sticky=tk.W)
 
     tk.Label(frame, text="Paste your AI cover letter text:").grid(row=2, column=0, sticky=tk.NW, pady=(8,0))
     job_text = tk.Text(frame, width=80, height=20)
